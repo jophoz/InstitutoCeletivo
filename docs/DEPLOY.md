@@ -263,6 +263,8 @@ Use os **Eventos de teste** da Meta ou a extensão **Meta Pixel Helper**, numa j
 - [ ] Em **Preferências de cookies** (rodapé), clique em **Aceitar**: chegam **um** `PageView` e **um** `ViewContent`, com o produto e o preço.
 - [ ] Clique no botão de compra: chega um `AddToCart` e, no checkout, **um** `InitiateCheckout` da Kiwify. Se houver **Melhor opção**, teste o botão dela também (o `AddToCart` vem com o preço dela). Se ela levar a outro produto da Kiwify, configure o pixel nesse produto antes.
 - [ ] Abra a página com `?fbclid=teste123456` no fim do endereço, aceite e clique em comprar: o endereço do checkout da Kiwify deve terminar com `fbclid=teste123456`.
+- [ ] Na mesma página, em **Preferências de cookies**, clique em **Recusar** e depois em comprar: o endereço do checkout não pode ter `fbclid`.
+- [ ] Sem recarregar, volte a **Aceitar** e clique em comprar: o `AddToCart` chega de novo, sem repetir o `PageView`, e o `fbclid=teste123456` volta ao endereço.
 - [ ] Faça uma compra real no cartão e outra no Pix, se ativo. Confira quando o `Purchase` chega, o valor, a moeda e se ele não aparece duas vezes. Se houver boleto, confira ao gerar e depois de pagar. Reembolse as compras de teste; elas ainda podem aparecer nos relatórios.
 - [ ] Depois, faça uma compra a partir de um anúncio real e aguarde o relatório da Meta. Os Eventos de teste mostram que o evento chegou, **não** que a venda foi ligada ao anúncio.
 - [ ] Repita a configuração na Kiwify em **cada produto vendido**, inclusive os usados só na **Melhor opção** e sem página no site.

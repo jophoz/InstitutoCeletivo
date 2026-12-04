@@ -10,7 +10,8 @@
    - No clique em "comprar", o fbclid (código do clique no anúncio) segue no link até a Kiwify, para
      o pixel de lá ligar a compra ao anúncio (server/lib/offer.js repassa).
    - "Preferências de cookies" (rodapé) reabre o aviso; recusar depois de aceitar desliga o pixel e
-     apaga os cookies dele. A escolha vale 6 meses (depois o aviso volta).
+     apaga os cookies dele, e o fbclid sai dos botões de compra; aceitar de novo religa o pixel.
+     A escolha vale 6 meses (depois o aviso volta).
    Página copiada em outro site (data-ref, ver venda.js): o pixel não inicia. */
 (function () {
   "use strict";
@@ -56,7 +57,10 @@
 
   // Código padrão da Meta (a fila fbq), aqui e não inline no HTML: a CSP do site não aceita scripts inline.
   function load() {
-    if (loaded || !config || !ownSite()) return;
+    // Já carregado: a pessoa recusou e voltou a aceitar nesta página. Só religa, sem repetir
+    // o PageView e o ViewContent.
+    if (loaded) { window.fbq("consent", "grant"); return; }
+    if (!config || !ownSite()) return;
     loaded = true;
     var f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
     if (!window._fbq) window._fbq = f;
@@ -73,9 +77,26 @@
     f("trackSingle", config.id, "ViewContent", data(config.price));
   }
 
-  // Desliga o pixel e apaga os cookies dele (_fbp e _fbc), no domínio atual e nos de cima.
+  // Endereço do botão, se ele for um botão de compra deste site (/comprar/<produto>).
+  function buyUrl(a) {
+    var url;
+    try { url = new URL(a.href); } catch (e) { return null; }
+    return url.origin === location.origin && /^\/comprar\/[^/]+$/.test(url.pathname) ? url : null;
+  }
+
+  // Tira o fbclid que um clique anterior deixou no botão.
+  function dropClickId(a) {
+    var url = buyUrl(a);
+    if (!url || !url.searchParams.has("fbclid")) return;
+    url.searchParams.delete("fbclid");
+    a.href = url.toString();
+  }
+
+  // Desliga o pixel, limpa os botões de compra e apaga os cookies dele (_fbp e _fbc), no domínio
+  // atual e nos de cima.
   function stop() {
     if (loaded && window.fbq) window.fbq("consent", "revoke");
+    [].forEach.call(document.querySelectorAll("a.btn-cta"), dropClickId);
     var parts = location.hostname.split("."), domains = [""];
     for (var i = 0; i < parts.length - 1; i++) domains.push("." + parts.slice(i).join("."));
     ["_fbp", "_fbc"].forEach(function (name) {
@@ -98,10 +119,11 @@
   // a página até a oferta (#oferta) não contam, como em track.js.
   document.addEventListener("click", function (event) {
     var a = event.target.closest && event.target.closest("a.btn-cta");
-    if (!a || !loaded || choice() !== "aceito") return;
-    var url;
-    try { url = new URL(a.href); } catch (e) { return; }
-    if (url.origin !== location.origin || !/^\/comprar\/[^/]+$/.test(url.pathname)) return;
+    if (!a) return;
+    // Sem aceite (inclusive se a recusa foi feita em outra aba), o botão segue sem o fbclid.
+    if (choice() !== "aceito") { dropClickId(a); return; }
+    var url = loaded && buyUrl(a);
+    if (!url) return;
     var best = url.searchParams.get("opcao") === "melhor";
     window.fbq("trackSingle", config.id, "AddToCart", data(best ? config.priceBest : config.price));
     var fbclid = clickId();
