@@ -58,6 +58,8 @@
       checkoutUrl: p.checkout_url || "",
       // Com página de vendas publicada, o cartão leva direto para ela.
       pagina: p.has_sales_page ? "/p/" + encodeURIComponent(p.slug) : null,
+      // Pixel da Meta da empresa (só vem na página /produto; ver pixel.js).
+      pixel: p.meta_pixel_id || null,
     };
   }
   async function getJson(url) {
@@ -343,6 +345,11 @@
     }
     // Tem página de vendas publicada? Ela é a página "oficial" do produto.
     if (c.pagina) { location.replace(c.pagina); return; }
+    // Pixel da Meta (pixel.js): só aqui, depois do "não encontrado" e do redirecionamento, para a
+    // visita não ser enviada duas vezes. Ele só carrega se o visitante aceitar os cookies.
+    if (c.pixel && window.SitePixel) {
+      window.SitePixel.start({ id: c.pixel, product: c.id, name: c.titulo, price: c.preco === null ? null : c.preco.toFixed(2) });
+    }
     document.title = c.titulo + " — " + S.nome;
     var m = document.querySelector('meta[name="description"]');
     if (m) m.setAttribute("content", c.resumo || "");

@@ -839,3 +839,25 @@ test("Melhor opção: o botão leva a /comprar/<endereço>?opcao=melhor", () => 
   assert.match(page, /<a class="btn-cta" href="\/comprar\/produto-teste\?opcao=melhor"/);
   assert.ok(!page.includes("pay.example.com"));
 });
+
+// Pixel da Meta da empresa (aba Empresas): só na página pública; public/js/pixel.js o carrega depois
+// do aceite dos cookies.
+test("pixel da Meta: dados no <body>, script e Preferências de cookies só na página pública com ID", () => {
+  const withPixel = { ...product(sample()), title: 'Curso "A" <b>', meta_pixel_id: "1234567890123456",
+    special_price_cents: 29700, special_checkout_url: "https://pay.example.com/c" };
+  const pub = renderSalesPage(withPixel, { baseUrl: "http://localhost" });
+  assert.match(pub, /<body data-page="venda" data-pixel="1234567890123456" data-pixel-product="produto-teste" data-pixel-name="Curso &quot;A&quot; &lt;b&gt;" data-pixel-price="49.90" data-pixel-price-best="297.00">/);
+  assert.match(pub, /<script src="\/js\/pixel\.js(\?v=[0-9a-f]+)?" defer><\/script>/);
+  assert.match(pub, /<button type="button" class="cookie-prefs" data-cookie-prefs hidden>Preferências de cookies<\/button>/);
+  assert.ok(!pub.includes("connect.facebook.net"), "o script da Meta só entra pelo pixel.js, depois do aceite");
+  for (const preview of [true, "live"]) {
+    const page = renderSalesPage(withPixel, { baseUrl: "http://localhost", preview });
+    assert.ok(!/pixel|cookie-prefs/.test(page), `pré-visualização (${preview}) sem pixel`);
+  }
+  for (const id of [null, "", "abc", "123"]) {
+    const page = renderSalesPage({ ...withPixel, meta_pixel_id: id }, { baseUrl: "http://localhost" });
+    assert.ok(!/data-pixel|pixel\.js|cookie-prefs/.test(page), `sem pixel válido (${id})`);
+  }
+  const free = renderSalesPage({ ...withPixel, price_cents: null, special_price_cents: null, special_checkout_url: null }, { baseUrl: "http://localhost" });
+  assert.ok(!/data-pixel-price/.test(free), "sem preço, sem valor no evento");
+});

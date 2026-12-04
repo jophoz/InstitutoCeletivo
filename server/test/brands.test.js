@@ -7,10 +7,19 @@ const LOGO = "0b6f3c1e-8a2d-4c5e-9f10-1234567890ab";
 
 test("aceita nome, logo ou os dois", () => {
   assert.deepEqual(normalizeBrandBody({ name: "  Coutinho Treinamentos ", logo_id: null }).value,
-    { name: "Coutinho Treinamentos", logoId: null, iconId: null, isDefault: false });
-  assert.deepEqual(normalizeBrandBody({ name: "", logo_id: LOGO }).value, { name: null, logoId: LOGO, iconId: null, isDefault: false });
+    { name: "Coutinho Treinamentos", logoId: null, iconId: null, isDefault: false, metaPixelId: null });
+  assert.deepEqual(normalizeBrandBody({ name: "", logo_id: LOGO }).value, { name: null, logoId: LOGO, iconId: null, isDefault: false, metaPixelId: null });
   assert.deepEqual(normalizeBrandBody({ name: "X", logo_id: LOGO, icon_id: LOGO, is_default: true }).value,
-    { name: "X", logoId: LOGO, iconId: LOGO, isDefault: true });
+    { name: "X", logoId: LOGO, iconId: LOGO, isDefault: true, metaPixelId: null });
+});
+
+test("pixel da Meta: só números, de 10 a 20; vazio vira null", () => {
+  assert.equal(normalizeBrandBody({ name: "X", meta_pixel_id: " 1234567890123456 " }).value.metaPixelId, "1234567890123456");
+  for (const empty of [null, "", "   ", undefined]) assert.equal(normalizeBrandBody({ name: "X", meta_pixel_id: empty }).value.metaPixelId, null);
+  for (const bad of ["123", "1".repeat(21), "12345abc90", "1234 567890", "<script>12345"]) {
+    assert.match(normalizeBrandBody({ name: "X", meta_pixel_id: bad }).error, /só números/);
+  }
+  assert.match(normalizeBrandBody({ name: "X", meta_pixel_id: 1234567890123456 }).error, /texto/, "número perde dígitos: só texto");
 });
 
 test("exige nome ou logo", () => {

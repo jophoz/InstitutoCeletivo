@@ -27,11 +27,12 @@
   </div>
 </header>`;
 
+  // "Preferências de cookies" fica oculto; pixel.js mostra o botão nas páginas que o carregam.
   var FOOTER = `<footer class="site-footer">
   <div class="container foot3 foot4">
     <div><p><strong data-site="nome">Instituto Celetivo</strong> © <span data-year></span></p><p data-site="slogan"></p></div>
     <nav aria-label="Rodapé: navegação"><p><strong>Navegação</strong></p><p><a href="/catalogo">Catálogo</a></p><p><a href="/sobre">Sobre</a></p><p><a href="/contato">Contato</a></p></nav>
-    <nav aria-label="Rodapé: ajuda"><p><strong>Ajuda</strong></p><p><a href="/duvidas">Dúvidas frequentes</a></p><p><a href="/termos">Termos de uso</a></p><p><a href="/privacidade">Política de privacidade</a></p></nav>
+    <nav aria-label="Rodapé: ajuda"><p><strong>Ajuda</strong></p><p><a href="/duvidas">Dúvidas frequentes</a></p><p><a href="/termos">Termos de uso</a></p><p><a href="/privacidade">Política de privacidade</a></p><p><button type="button" class="cookie-prefs" data-cookie-prefs hidden>Preferências de cookies</button></p></nav>
     <div><p><strong>Compra segura</strong></p><p>Pagamentos e acesso aos cursos processados pela Kiwify.</p></div>
   </div>
 </footer>`;

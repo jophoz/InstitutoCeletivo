@@ -14,7 +14,7 @@ const MISSING_LOGO = { error: "A imagem escolhida para o logo ou o ícone não e
 // "usage": produtos que usam a empresa. "kiwify": conta Kiwify conectada (sem o segredo; do
 // Client ID, só os 4 últimos caracteres, para conferir qual chave está em uso).
 const SELECT_BRAND = `
-  SELECT b.id, b.name, b.is_default, b.created_at, b.updated_at,
+  SELECT b.id, b.name, b.is_default, b.meta_pixel_id, b.created_at, b.updated_at,
          (SELECT json_build_object('account_id', k.account_id, 'client_id_hint', right(k.client_id, 4),
              'updated_at', k.updated_at) FROM kiwify_accounts k WHERE k.brand_id = b.id) AS kiwify,
          CASE WHEN m.id IS NULL THEN NULL ELSE json_build_object(
@@ -69,8 +69,8 @@ async function createBrand(req, res) {
   if (error) return res.status(400).json({ error });
   try {
     const id = await saveBrand(value, async (client) => (await client.query(
-      "INSERT INTO brands (name, logo_id, icon_id, is_default) VALUES ($1, $2, $3, $4) RETURNING id",
-      [value.name, value.logoId, value.iconId, value.isDefault])).rows[0].id);
+      "INSERT INTO brands (name, logo_id, icon_id, is_default, meta_pixel_id) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+      [value.name, value.logoId, value.iconId, value.isDefault, value.metaPixelId])).rows[0].id);
     return res.status(201).json({ data: await findBrand(id) });
   } catch (err) {
     if (isMissingLogo(err)) return res.status(400).json(MISSING_LOGO);
@@ -84,9 +84,10 @@ async function updateBrand(req, res) {
   if (error) return res.status(400).json({ error });
   try {
     const id = await saveBrand(value, async (client) => (await client.query(
-      `UPDATE brands SET name = $2, logo_id = $3, icon_id = $4, is_default = $5, updated_at = CURRENT_TIMESTAMP
+      `UPDATE brands SET name = $2, logo_id = $3, icon_id = $4, is_default = $5, meta_pixel_id = $6,
+         updated_at = CURRENT_TIMESTAMP
         WHERE id = $1 RETURNING id`,
-      [req.params.id, value.name, value.logoId, value.iconId, value.isDefault])).rows[0]?.id || null);
+      [req.params.id, value.name, value.logoId, value.iconId, value.isDefault, value.metaPixelId])).rows[0]?.id || null);
     if (!id) return res.status(404).json(NOT_FOUND);
     return res.json({ data: await findBrand(id) });
   } catch (err) {

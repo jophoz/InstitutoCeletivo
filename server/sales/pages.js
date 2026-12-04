@@ -24,10 +24,12 @@ const PAGE_COLUMNS = `id, product_id, sections, theme, published_at, created_at,
 // A marca vem da empresa escolhida no produto (aba Empresas): PRODUCT_FROM junta as duas tabelas.
 // Produto sem empresa usa a empresa padrão (menu, rodapé e ícone da aba; o catálogo não muda).
 // A oferta (offer_*) e a Melhor opção (special_*) são resolvidas na hora de desenhar (ver lib/offer.js).
+// meta_pixel_id: pixel da Meta da empresa (o da padrão, para produto sem empresa). Empresa escolhida
+// sem pixel = página sem pixel: nunca usa o de outra empresa.
 const PRODUCT_COLUMNS = `p.id, p.title, p.slug, p.short_description, p.price_cents, p.checkout_url, p.image_id, p.status,
   p.offer_price_cents, p.offer_checkout_url, p.offer_ends_at, p.offer_compare_cents,
   p.special_price_cents, p.special_checkout_url, p.special_compare_cents,
-  b.name AS brand_name, b.logo_id AS brand_logo_id, b.icon_id AS brand_icon_id`;
+  b.name AS brand_name, b.logo_id AS brand_logo_id, b.icon_id AS brand_icon_id, b.meta_pixel_id`;
 const PRODUCT_FROM = "products p LEFT JOIN brands b ON b.id = COALESCE(p.brand_id, (SELECT id FROM brands WHERE is_default))";
 
 class PageInputError extends Error {}

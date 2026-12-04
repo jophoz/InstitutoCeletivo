@@ -43,6 +43,10 @@ function specialOffer(p) {
 
 // Parâmetros do endereço que seguem até a Kiwify (origem da venda no relatório de lá).
 const FORWARDED = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck"];
+// fbclid: o código do clique no anúncio da Meta. O pixel do checkout da Kiwify o lê do endereço e
+// liga a compra ao anúncio. public/js/pixel.js só o acrescenta ao botão de quem aceitou os cookies.
+// É longo (passa de 100 caracteres) e não pode ser cortado: fora do formato, é descartado.
+const FBCLID = /^[A-Za-z0-9_-]{10,500}$/;
 
 // Para onde vai o botão "comprar" (rota /comprar/:slug): o link que vale AGORA, decidido na hora do
 // clique. option "melhor" = a Melhor opção; senão, a oferta ativa ou o link normal. query: os
@@ -58,6 +62,8 @@ function checkoutLink(p, { option = null, query = {}, now = Date.now() } = {}) {
     if (typeof value !== "string" || !value || url.searchParams.has(key)) continue;
     url.searchParams.set(key, value.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 100));
   }
+  const fbclid = query.fbclid;
+  if (typeof fbclid === "string" && FBCLID.test(fbclid) && !url.searchParams.has("fbclid")) url.searchParams.set("fbclid", fbclid);
   return url.toString();
 }
 

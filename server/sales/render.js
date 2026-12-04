@@ -794,6 +794,17 @@ function themeLink(stored) {
 // numa busca por "seusite.com.br" quem troca os links da página copiada.
 const pageRef = (url) => Buffer.from(url).toString("base64").split("").reverse().join("");
 
+// Pixel da Meta da empresa (aba Empresas), só na página pública. Os dados vão em data-* no <body> e
+// public/js/pixel.js só carrega o pixel depois que o visitante aceita os cookies. Preço em reais
+// ("49.90"): o que vale agora e o da Melhor opção, para o clique no botão de cada uma.
+const PIXEL_ID = /^[0-9]{10,20}$/;
+const reais = (cents) => (cents === null || cents === undefined ? null : (cents / 100).toFixed(2));
+function pixelAttrs(data) {
+  return html` data-pixel="${data.meta_pixel_id}" data-pixel-product="${data.slug}" data-pixel-name="${data.title}"${
+    reais(data.price_cents) && html` data-pixel-price="${reais(data.price_cents)}"`}${
+    data.special && html` data-pixel-price-best="${reais(data.special.price_cents)}"`}`;
+}
+
 // data: resultado de loadForRender. options:
 //   preview: false (público) | true (pré-visualização salva, com faixa) | "live" (dentro do editor, sem faixa)
 //   now: horário usado para decidir se a oferta vale (padrão: agora; os testes passam outro).
@@ -849,6 +860,7 @@ function renderSalesPage(product, { baseUrl, preview = false, now = Date.now() }
   const cover = data.media.get(data.image_id);
   // Ícone da aba: o da empresa do produto (aba Empresas), senão o logo dela, senão o do site.
   const tabIcon = data.media.get(data.brand_icon_id) || data.media.get(data.brand_logo_id);
+  const pixel = !preview && PIXEL_ID.test(data.meta_pixel_id || "");
 
   return html`<!DOCTYPE html>
 <html lang="pt-BR"${live ? html` data-editor` : null}>
@@ -880,12 +892,13 @@ function renderSalesPage(product, { baseUrl, preview = false, now = Date.now() }
   <link rel="stylesheet" href="${assetUrl("/css/venda-editor.css")}">`}
   <script src="${assetUrl("/js/theme.js")}"></script>
   <script src="${assetUrl("/data/site.js")}" defer></script>
-  <script src="${assetUrl("/js/components.js")}" defer></script>${!preview && html`
+  <script src="${assetUrl("/js/components.js")}" defer></script>${pixel && html`
+  <script src="${assetUrl("/js/pixel.js")}" defer></script>`}${!preview && html`
   <script src="${assetUrl("/js/track.js")}" defer></script>`}
   <script src="${assetUrl("/js/main.js")}" defer></script>
   <script src="${assetUrl("/js/venda.js")}" defer></script>
 </head>
-<body data-page="venda">
+<body data-page="venda"${pixel ? pixelAttrs(data) : null}>
   ${preview === true && html`<div class="preview-banner" role="status"><strong>Pré-visualização do rascunho salvo.</strong> ${data.published_at && data.status === "published" ? "O público vê a última versão publicada; publique no editor para levar estas alterações ao ar." : "Esta página ainda não está visível para o público."}</div>`}
   ${SPRITE}
   ${topBar}
@@ -899,7 +912,7 @@ ${body}
         ? html`<p><strong>${data.brand_name}</strong> © <span data-year></span></p>`
         : html`<p><strong data-site="nome"></strong> © <span data-year></span></p><p data-site="slogan"></p>`}</div>
       <nav aria-label="Rodapé: navegação"><p><strong>Navegação</strong></p><p><a href="/catalogo">Catálogo</a></p><p><a href="/sobre">Sobre</a></p><p><a href="/contato">Contato</a></p></nav>
-      <nav aria-label="Rodapé: ajuda"><p><strong>Ajuda</strong></p><p><a href="/duvidas">Dúvidas frequentes</a></p><p><a href="/termos">Termos de uso</a></p><p><a href="/privacidade">Política de privacidade</a></p></nav>
+      <nav aria-label="Rodapé: ajuda"><p><strong>Ajuda</strong></p><p><a href="/duvidas">Dúvidas frequentes</a></p><p><a href="/termos">Termos de uso</a></p><p><a href="/privacidade">Política de privacidade</a></p>${pixel && html`<p><button type="button" class="cookie-prefs" data-cookie-prefs hidden>Preferências de cookies</button></p>`}</nav>
       <div><p><strong>Compra segura</strong></p><p>Pagamentos e acesso aos cursos processados pela Kiwify.</p></div>
     </div>
   </footer>

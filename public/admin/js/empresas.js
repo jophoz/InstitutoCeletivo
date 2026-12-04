@@ -115,6 +115,7 @@
     $("form-title").textContent = brand ? "Editar “" + title(brand) + "”" : "Nova empresa";
     $("name").value = brand ? brand.name || "" : "";
     $("is_default").checked = !!(brand && brand.is_default);
+    $("meta_pixel_id").value = brand ? brand.meta_pixel_id || "" : "";
     logo.show(brand && brand.logo ? Object.assign({}, brand.logo) : null);
     logo.clearMessage();
     icon.show(brand && brand.icon ? Object.assign({}, brand.icon) : null);
@@ -143,6 +144,7 @@
 
   $("name").addEventListener("input", function () { dirty = true; });
   $("is_default").addEventListener("change", function () { dirty = true; });
+  $("meta_pixel_id").addEventListener("input", function () { dirty = true; });
   $("logo-alt").addEventListener("input", function () { dirty = true; });
   $("icon-alt").addEventListener("input", function () { dirty = true; });
   $("new").addEventListener("click", async function () {
@@ -155,11 +157,18 @@
     e.preventDefault();
     var body = {
       name: $("name").value, logo_id: logo.image ? logo.image.id : null, icon_id: icon.image ? icon.image.id : null,
-      is_default: $("is_default").checked
+      is_default: $("is_default").checked,
+      meta_pixel_id: $("meta_pixel_id").value.replace(/\s+/g, "") || null
     };
     if (!body.name.trim() && !body.logo_id) {
       Admin.showMessage(formMsg, "Informe o nome da empresa, o logo ou os dois.", "error");
       $("name").focus();
+      return;
+    }
+    // Mesma regra do servidor (lib/brand-input.js): só números, de 10 a 20.
+    if (body.meta_pixel_id && !/^[0-9]{10,20}$/.test(body.meta_pixel_id)) {
+      Admin.showMessage(formMsg, "O ID do pixel da Meta deve ter só números (de 10 a 20). Copie-o do Gerenciador de Eventos.", "error");
+      $("meta_pixel_id").focus();
       return;
     }
     var save = $("save");
@@ -238,6 +247,11 @@
     var kw = el("span", "badge " + (b.kiwify ? "badge-kiwify-on" : "badge-alt"), b.kiwify ? "Kiwify" : "Sem Kiwify");
     kw.title = b.kiwify ? "Conta Kiwify conectada: preço e link dos produtos vêm da Kiwify" : "Conta Kiwify não conectada (Editar > Conta Kiwify)";
     badges.append(kw);
+    if (b.meta_pixel_id) {
+      var px = el("span", "badge badge-kiwify-on", "Pixel Meta");
+      px.title = "Pixel da Meta " + b.meta_pixel_id + " nas páginas dos produtos desta empresa";
+      badges.append(px);
+    }
 
     var actions = el("div", "shared-actions");
     var edit = button("Editar", "btn btn-sm btn-outline", async function () {

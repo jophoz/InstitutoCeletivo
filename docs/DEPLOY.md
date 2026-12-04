@@ -220,40 +220,56 @@ Sem conta conectada, o preço e o link continuam sendo preenchidos à mão, como
 
 **Saber de onde vêm as visitas e as vendas.** Nos links que você divulgar, acrescente a origem no final: `https://seusite.com.br/p/endereco-do-produto?utm_source=instagram` (ou `whatsapp`, `youtube`, `email`...). Para separar campanhas, use também `&utm_campaign=nome-da-campanha`. O Resumo agrupa visitas, cliques e vendas por essa origem, e o botão de compra repassa a origem para o checkout da Kiwify.
 
-## 8.2. Medir vendas dos anúncios da Meta (pixel na Kiwify)
+## 8.2. Medir os anúncios da Meta (pixel no site e na Kiwify)
 
-Só é necessário para quem anuncia no Facebook ou no Instagram. O pixel é configurado **na Kiwify**, onde a compra acontece: ela envia `InitiateCheckout` quando alguém abre o checkout e `Purchase` quando uma compra no cartão é aprovada. **O nosso site não tem pixel**, e o ID não é cadastrado na aba Empresas. Por isso, a Meta não fica sabendo de quem viu a página do produto, mas não abriu o checkout.
+Só é necessário para quem anuncia no Facebook ou no Instagram. O mesmo pixel trabalha em dois lugares:
 
-**Antes de ativar:** peça revisão jurídica da Política de Privacidade (`public/privacidade.html`), da base legal e da necessidade de consentimento no checkout. Publique a versão revisada (etapa 11), com a data atualizada. Não ter pixel no site não elimina essa análise: o pixel do checkout também trata dados para publicidade.
+| Quem envia | Evento | Quando |
+|---|---|---|
+| nosso site | `PageView` e `ViewContent` | a pessoa abre a página do produto (`/p/...` ou `/produto`) |
+| nosso site | `AddToCart` | a pessoa clica num botão de compra (cada opção com o preço dela) |
+| Kiwify | `InitiateCheckout` | o checkout abre |
+| Kiwify | `Purchase` | a compra é aprovada (confirmado no cartão; Pix e boleto, conferir) |
+
+O site **não** envia `InitiateCheckout` nem `Purchase`, que vêm da Kiwify: enviar dos dois lados contaria tudo duas vezes. Por isso, o clique em "comprar" é o `AddToCart`: dá para usá-lo em públicos ("clicou em comprar e não comprou") e em conversões.
+
+**Só quem aceita os cookies é medido no site.** As páginas de produto com pixel mostram um aviso com **Recusar** e **Aceitar**. Antes do aceite, nada da Meta carrega. A escolha vale 6 meses e pode ser mudada em **Preferências de cookies**, no rodapé. A contagem própria do Resumo continua para todos, por isso o Resumo sempre mostra mais visitas e cliques que a Meta. O aviso do site não controla o pixel do checkout da Kiwify.
+
+**Como a compra é ligada ao anúncio:** quem chega por um anúncio traz no endereço o `fbclid` (código do clique). Com o aceite, o botão de compra leva esse código até o checkout da Kiwify (`/comprar/...` repassa), e o pixel de lá relaciona o `InitiateCheckout` e o `Purchase` ao mesmo clique. Se a pessoa navegar pelo site antes, o código sai do cookie `_fbc` que o pixel guardou.
+
+**Antes de ativar:** peça revisão jurídica da Política de Privacidade (`public/privacidade.html`) e do aviso de cookies, inclusive da necessidade de consentimento no checkout. Publique a versão revisada (etapa 11), com a data atualizada.
 
 ### Configurar
 
 Comece com **um produto**. Só configure os outros depois dos testes abaixo.
 
-1. **Na Meta**, abra o Gerenciador de Eventos, crie ou escolha o pixel da empresa que vende o produto e copie o ID. Verifique o domínio. Confira também se os eventos automáticos e a correspondência avançada automática estão como vocês querem, porque podem coletar mais dados.
-2. **Na Kiwify**, abra **Produtos** > o produto > **Configurações** > **Pixels de conversão**. Informe o ID da empresa certa e escolha o domínio verificado na Meta, como a Kiwify recomenda. Se ela pedir mudança de DNS, siga o tutorial dela e **não altere os registros que apontam para o site** (etapa 4).
-3. **Pix e boleto:** confira no painel ou com o suporte da Kiwify quando cada um envia `Purchase`. O artigo dela só confirma o cartão. Pix ou boleto gerado e ainda não pago não deve contar como venda.
-4. **API de Conversões (opcional):** antes de ativar, siga o tutorial atual da Kiwify e confirme como ela evita contar a mesma compra duas vezes. Se houver um token de acesso, trate-o como senha: não o coloque no código nem neste guia.
-5. **Domínios permitidos na Meta:** se essa lista estiver ativa, inclua o domínio em que o pixel da Kiwify dispara. Sem ele, os eventos podem ser bloqueados.
-6. **Links dos anúncios:** use `utm_source`, `utm_medium` e `utm_campaign` (ver 8.1). Exemplo:
+1. **Na Meta**, abra o Gerenciador de Eventos, crie ou escolha o pixel da empresa que vende o produto e copie o ID (só números). Verifique o domínio do site. Desligue os eventos automáticos sem código e a correspondência avançada automática: o site já envia só os eventos da tabela, e o resto coletaria mais dados do que o aviso informa.
+2. **No painel**, aba **Empresas** > **Editar** a empresa > **Pixel da Meta**: cole o ID e clique em **Salvar**. Vale para todos os produtos dela. Produto sem empresa usa o pixel da empresa padrão; empresa sem ID fica sem pixel (nunca usa o de outra).
+3. **Na Kiwify**, abra **Produtos** > o produto > **Configurações** > **Pixels de conversão**. Informe o **mesmo ID** e escolha o domínio verificado na Meta. Se ela pedir mudança de DNS, siga o tutorial dela e **não altere os registros que apontam para o site** (etapa 4).
+4. **Pix e boleto:** confira no painel ou com o suporte da Kiwify quando cada um envia `Purchase`. Pix ou boleto gerado e ainda não pago não deve contar como venda.
+5. **API de Conversões (opcional, na Kiwify):** antes de ativar, siga o tutorial atual da Kiwify e confirme como ela evita contar a mesma compra duas vezes. Se houver um token de acesso, trate-o como senha: não o coloque no código nem neste guia.
+6. **Domínios permitidos na Meta:** se essa lista estiver ativa, inclua o domínio do site **e** o domínio em que o pixel da Kiwify dispara. Ela também impede que cópias do site enviem eventos para o pixel.
+7. **Links dos anúncios:** use `utm_source`, `utm_medium` e `utm_campaign` (ver 8.1). Exemplo:
    `https://seusite.com.br/p/endereco-do-produto?utm_source=meta&utm_medium=anuncio&utm_campaign=lancamento`
+   A Meta acrescenta o `fbclid` sozinha.
 
 Pode aparecer no checkout um pixel que vocês não cadastraram. Segundo a Kiwify, é o `PageView` do pixel dela, que não afeta os eventos de vocês.
 
 ### Testar
 
-- [ ] Com os **Eventos de teste** da Meta ou a extensão **Meta Pixel Helper**, clique no botão de compra do site. Deve aparecer **um** `InitiateCheckout` no pixel da empresa certa. Se houver **Melhor opção**, teste o botão dela também. Se ela levar a outro produto da Kiwify, configure o pixel nesse produto antes do teste.
+Use os **Eventos de teste** da Meta ou a extensão **Meta Pixel Helper**, numa janela anônima.
+
+- [ ] Abra a página do produto: o aviso de cookies aparece e **nada** chega à Meta. Clique em **Recusar**, recarregue: continua sem nada.
+- [ ] Em **Preferências de cookies** (rodapé), clique em **Aceitar**: chegam **um** `PageView` e **um** `ViewContent`, com o produto e o preço.
+- [ ] Clique no botão de compra: chega um `AddToCart` e, no checkout, **um** `InitiateCheckout` da Kiwify. Se houver **Melhor opção**, teste o botão dela também (o `AddToCart` vem com o preço dela). Se ela levar a outro produto da Kiwify, configure o pixel nesse produto antes.
+- [ ] Abra a página com `?fbclid=teste123456` no fim do endereço, aceite e clique em comprar: o endereço do checkout da Kiwify deve terminar com `fbclid=teste123456`.
 - [ ] Faça uma compra real no cartão e outra no Pix, se ativo. Confira quando o `Purchase` chega, o valor, a moeda e se ele não aparece duas vezes. Se houver boleto, confira ao gerar e depois de pagar. Reembolse as compras de teste; elas ainda podem aparecer nos relatórios.
 - [ ] Depois, faça uma compra a partir de um anúncio real e aguarde o relatório da Meta. Os Eventos de teste mostram que o evento chegou, **não** que a venda foi ligada ao anúncio.
-- [ ] Repita a configuração em **cada produto vendido**, inclusive os usados só na **Melhor opção** e sem página no site. Teste cada checkout.
+- [ ] Repita a configuração na Kiwify em **cada produto vendido**, inclusive os usados só na **Melhor opção** e sem página no site.
 
 Um único teste não mede a qualidade da atribuição. Acompanhe as primeiras vendas e compare a Meta, a Kiwify e o Resumo do painel. Os totais podem ser diferentes, porque cada um conta de um jeito.
 
-**Se as vendas não forem ligadas aos anúncios:** o botão de compra repassa os `utm_*`, mas não o `fbclid` (o código do clique no anúncio). Pergunte à Kiwify se ela usa esse parâmetro antes de mudar o site. Se usar, avalie também o consentimento e o limite atual de 100 caracteres em `server/lib/offer.js`, que pode cortar o código.
-
-**Se quiser anunciar para quem viu o produto e saiu:** será preciso instalar o pixel no site, com aviso para aceitar ou recusar cookies. O site não deve enviar `InitiateCheckout` nem `Purchase`, que já vêm da Kiwify, para não duplicá-los.
-
-**Para desligar:** remova o pixel de cada produto na Kiwify e, se estiver ativa, desligue também a API de Conversões. Depois, atualize a Política de Privacidade.
+**Para desligar:** no site, apague o ID na aba **Empresas** (as páginas abertas depois disso não carregam o pixel). Na Kiwify, remova o pixel de cada produto e, se estiver ativa, desligue a API de Conversões. Depois, atualize a Política de Privacidade.
 
 Referência: [como configurar o pixel na Kiwify](https://help.kiwify.com/en/article/how-to-set-up-the-facebook-pixel-1oxa7i0/) (em inglês, atualizado em 10/04/2024; os menus podem ter mudado).
 

@@ -39,6 +39,12 @@ const HAS_SALES_PAGE = `,
   EXISTS (SELECT 1 FROM sales_pages sp WHERE sp.product_id = p.id AND sp.published_sections IS NOT NULL) AS has_sales_page,
   p.offer_price_cents, p.offer_checkout_url, p.offer_ends_at, p.offer_compare_cents`;
 
+// Página /produto: pixel da Meta da empresa do produto (sem empresa, o da empresa padrão). Empresa
+// escolhida sem pixel = sem pixel. A lista do catálogo não leva o pixel.
+const PIXEL = `,
+  (SELECT pb.meta_pixel_id FROM brands pb
+    WHERE pb.id = COALESCE(p.brand_id, (SELECT id FROM brands WHERE is_default))) AS meta_pixel_id`;
+
 // Troca a chave interna do arquivo pela URL pública (capa e logo da marca). A capa também leva o
 // srcset (versões menores, ver lib/images.js) para os cards do catálogo.
 function toResponse(row) {
@@ -418,7 +424,7 @@ async function listPublicProducts(_req, res) {
 
 async function getPublicProduct(req, res) {
   const result = await pool.query(
-    `${selectFrom("products", HAS_SALES_PAGE)} WHERE p.slug = $1 AND p.status = 'published'`,
+    `${selectFrom("products", HAS_SALES_PAGE + PIXEL)} WHERE p.slug = $1 AND p.status = 'published'`,
     [req.params.slug]
   );
   if (!result.rowCount) return res.status(404).json(NOT_FOUND);

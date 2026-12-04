@@ -162,6 +162,21 @@ test("página de vendas: 'R$ X a menos' na promoção sem link e na Melhor opç�
   assert.equal(checkoutLink(deOnly, { now: NOW }), "https://pay.kiwify.com.br/Normal1"); // o cliente paga o preço normal
 });
 
+test("rota de compra: repassa o fbclid inteiro (longo); fora do formato, descarta", () => {
+  const long = "IwAR" + "a1B2_c3-D4".repeat(40); // 404 caracteres: não pode ser cortado
+  assert.equal(new URL(checkoutLink(base, { query: { fbclid: long }, now: NOW })).searchParams.get("fbclid"), long);
+  for (const bad of ["x".repeat(501), "abc", "IwAR<script>xx", "IwAR a b c d e", ["IwARabcdefghij", "b"]]) {
+    assert.ok(!new URL(checkoutLink(base, { query: { fbclid: bad }, now: NOW })).searchParams.has("fbclid"), String(bad).slice(0, 20));
+  }
+  const fixed = { ...base, offer_checkout_url: "https://pay.kiwify.com.br/Promo01?fbclid=doLinkCadastrado" };
+  assert.equal(new URL(checkoutLink(fixed, { query: { fbclid: "IwARoutroCodigo123" }, now: NOW })).searchParams.get("fbclid"), "doLinkCadastrado");
+  const best = { ...base, special_price_cents: 29700, special_checkout_url: "https://pay.kiwify.com.br/Combo1" };
+  const url = new URL(checkoutLink(best, { option: "melhor", query: { fbclid: "IwARabcdefghij", utm_source: "meta" }, now: NOW }));
+  assert.equal(url.pathname, "/Combo1");
+  assert.equal(url.searchParams.get("fbclid"), "IwARabcdefghij");
+  assert.equal(url.searchParams.get("utm_source"), "meta");
+});
+
 test("rota de compra: repassa utm_*, src e sck à Kiwify sem trocar os que o link já tem", () => {
   const query = { utm_source: "instagram", utm_campaign: "lancamento", src: "bio", outro: "x", utm_medium: ["a", "b"] };
   const url = new URL(checkoutLink({ ...base, offer_checkout_url: "https://pay.kiwify.com.br/Promo01?utm_campaign=fixa" }, { query, now: NOW }));

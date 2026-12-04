@@ -21,6 +21,7 @@ const requireAdmin = require("./middleware/admin-auth");
 const { findSession } = requireAdmin;
 const { getBlockSchema } = require("./controllers/sales-page.controller");
 const { themeStylesheet, checkColors } = require("./sales/theme");
+const { CSP, PIXEL_CSP } = require("./lib/csp");
 
 const app = express();
 
@@ -40,17 +41,13 @@ const jsonBody = express.json({ limit: "300kb" });
 app.use((req, res, next) => (req.path === "/api/admin/backup/content" ? next() : jsonBody(req, res, next)));
 
 // Cabeçalhos de segurança de todas as respostas (painel, API, páginas de vendas e do site).
-// A CSP só permite recursos do próprio site: mesmo que algum texto malicioso escapasse do
-// template, o navegador não carregaria scripts de fora.
+// A CSP só permite recursos do próprio site (ver lib/csp.js); as páginas de produto que podem ter o
+// pixel da Meta trocam pela versão que libera os endereços da Meta.
 // HSTS só com HTTPS confirmado (COOKIE_SECURE=true): o navegador passa a recusar http:// no domínio.
 // Nenhuma página do site pode ser aberta dentro de outro site (frame-ancestors 'none'); a
 // pré-visualização do editor usa iframe srcdoc dentro do próprio painel, que não é afetada.
 // Permissions-Policy desliga recursos do navegador que o site não usa.
 const HSTS = process.env.COOKIE_SECURE === "true" ? { "Strict-Transport-Security": "max-age=31536000" } : {};
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; "
-  + "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; "
-  // Único iframe permitido: o vídeo de apresentação da abertura (YouTube sem cookies e Vimeo).
-  + "frame-src https://www.youtube-nocookie.com https://player.vimeo.com";
 app.use((_req, res, next) => {
   res.set({
     "X-Content-Type-Options": "nosniff",
@@ -161,6 +158,8 @@ app.use(async (req, res, next) => {
   if (body === null) return next();
   // Páginas do site (fora do painel): logo e ícone da aba da empresa padrão (aba Empresas).
   if (!urlPath.startsWith("/admin/")) body = injectSiteBrand(body, await defaultBrand.get());
+  // /produto: o produto (e o pixel da empresa dele) só é conhecido depois que a página carrega.
+  if (urlPath === "/produto.html") res.set("Content-Security-Policy", PIXEL_CSP);
   if (!res.get("Cache-Control")) res.set("Cache-Control", "no-cache");
   return res.type("html").send(body); // send() gera o ETag e responde 304 se nada mudou
 });

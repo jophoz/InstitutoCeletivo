@@ -1457,3 +1457,99 @@ html[data-editor] .to-top {
 .legal-text li + li {
   margin-top: 0.5rem;
 }
+
+/* ---------- Aviso de cookies (public/js/pixel.js) ----------
+   Só nas páginas de produto com pixel da Meta. Fica no pé da tela, sem bloquear a página, com as
+   cores da página: fundo da faixa escura (--v-navy, a paleta escolhida no editor, igual à barra do
+   topo) e texto claro, nos temas claro e escuro. Recusar e Aceitar têm o mesmo destaque. */
+.cookie-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--v-navy) 94%, transparent);
+  color: var(--v-on-navy);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(14px) saturate(1.4);
+  font-family: var(--v-font);
+}
+.cookie-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.cookie-text {
+  flex: 1 1 28rem;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--v-on-navy-muted);
+}
+.cookie-text a,
+.cookie-text strong {
+  color: var(--v-on-navy);
+}
+.cookie-text a:hover {
+  color: var(--v-cta);
+}
+.cookie-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex: 0 0 auto;
+}
+.cookie-btn {
+  min-width: 7.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--v-on-navy) 55%, transparent);
+  border-radius: var(--v-radius-md);
+  background: transparent;
+  color: var(--v-on-navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.cookie-btn:hover {
+  border-color: var(--v-on-navy);
+  background: rgb(255 255 255 / 0.1);
+}
+.cookie-btn:focus-visible {
+  outline: 3px solid var(--v-cta);
+  outline-offset: 2px;
+}
+/* Páginas de venda: botões quase retos, como os de compra (--v-radius-btn em venda.css). */
+[data-page="venda"] .cookie-btn {
+  border-radius: 8px;
+}
+@media (max-width: 480px) {
+  .cookie-actions {
+    flex: 1 1 100%;
+  }
+  .cookie-btn {
+    flex: 1;
+    min-width: 0;
+  }
+}
+/* "Preferências de cookies" no rodapé: botão com cara de link, como os outros do rodapé. */
+.cookie-prefs {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--v-on-navy-muted);
+  cursor: pointer;
+}
+.cookie-prefs:hover {
+  color: var(--v-cta);
+  text-decoration: underline;
+}

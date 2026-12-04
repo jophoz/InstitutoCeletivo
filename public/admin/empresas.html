@@ -126,6 +126,17 @@
             </div>
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Pixel da Meta</legend>
+          <p class="hint">Mede os anúncios do Facebook e do Instagram nas páginas dos produtos desta empresa: quem viu o produto e quem clicou no botão de compra.
+            O pixel só é carregado para quem aceitar os cookies no aviso do site. Produtos sem empresa usam o pixel da empresa padrão.</p>
+          <div class="field">
+            <label for="meta_pixel_id">ID do pixel</label>
+            <input id="meta_pixel_id" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Ex.: 1234567890123456" aria-describedby="pixel-help">
+            <p id="pixel-help" class="hint">Só os números, copiados do Gerenciador de Eventos da Meta. Vazio = sem pixel.
+              <strong>Configure o mesmo ID também em cada produto na Kiwify</strong> (Produtos &gt; produto &gt; Configurações &gt; Pixels de conversão): é ela que envia o início do pagamento e a compra.</p>
+          </div>
+        </fieldset>
         <fieldset id="kiwify">
           <legend>Conta Kiwify</legend>
           <p class="hint">Conectada a conta Kiwify de quem vende (cada professor tem a sua), o preço e o link de checkout dos produtos desta empresa

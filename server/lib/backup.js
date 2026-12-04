@@ -19,7 +19,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // aponta para as anteriores (produto -> empresa; página -> produto). As colunas JSONB são
 // gravadas com JSON.stringify (o driver transformaria uma lista JS em array do Postgres).
 const TABLES = [
-  { key: "brands", table: "brands", columns: ["name", "logo_id", "icon_id", "is_default", "created_at", "updated_at"] },
+  { key: "brands", table: "brands", columns: ["name", "logo_id", "icon_id", "is_default", "meta_pixel_id", "created_at", "updated_at"] },
   { key: "sharedBlocks", table: "shared_blocks", columns: ["type", "name", "data", "created_at", "updated_at"], json: ["data"] },
   {
     key: "products", table: "products",
