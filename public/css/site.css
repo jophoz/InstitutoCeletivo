@@ -1531,13 +1531,27 @@ html[data-editor] .to-top {
 [data-page="venda"] .cookie-btn {
   border-radius: 8px;
 }
+/* Celular: aviso compacto, para não cobrir metade da primeira tela. Os botões continuam com 44px. */
 @media (max-width: 480px) {
+  .cookie-banner {
+    padding-top: 0.65rem;
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  }
+  .cookie-inner {
+    gap: 0.55rem;
+  }
+  .cookie-text {
+    flex-basis: 100%;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
   .cookie-actions {
     flex: 1 1 100%;
   }
   .cookie-btn {
     flex: 1;
     min-width: 0;
+    padding-block: 0.4rem;
   }
 }
 /* "Preferências de cookies" no rodapé: botão com cara de link, como os outros do rodapé. */

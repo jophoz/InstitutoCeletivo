@@ -1572,6 +1572,34 @@
   inset: 9px 6px;
   background: var(--v-cta);
 }
+/* Celular: a imagem ocupa quase toda a largura e as setas descem para a linha dos pontos, para não
+   cobrirem o que a imagem mostra. */
+@media (max-width: 759.98px) {
+  .track {
+    padding-inline: 4%;
+  }
+  .car-btn {
+    top: auto;
+    bottom: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .car-btn.prev {
+    left: 0;
+  }
+  .car-btn.next {
+    right: 0;
+  }
+  .dots {
+    flex-wrap: wrap;
+    align-content: center;
+    min-height: 44px;
+    padding-inline: 52px; /* espaço das setas */
+  }
+  .dots[hidden] {
+    display: none;
+  }
+}
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -1771,6 +1799,12 @@
 @media (max-width: 599px) {
   .venda .btn-cta {
     width: 100%;
+  }
+  /* Cartão de compra: menos respiro nas laterais, para o texto do botão caber em uma linha. */
+  .venda .buy-card .btn-cta {
+    padding-inline: 0.75rem;
+    font-size: clamp(0.92rem, 4.1vw, 1.05rem);
+    letter-spacing: 0.01em;
   }
 }
 /* Aviso curto abaixo do botão (ex.: "Você recebe o acesso na hora"). */
@@ -2035,6 +2069,35 @@
 /* No meio da página (não é o 1º bloco) a faixa segue o fluxo normal, sem o recuo do menu. */
 main > .v-urgent:first-child {
   padding-top: 0.6rem;
+}
+/* Celular: faixa fina, com o raio e o texto na mesma linha, para não tomar a primeira tela. O
+   cronômetro (oferta com prazo) desce para a segunda linha. */
+@media (max-width: 599px) {
+  .v-urgent {
+    padding: 0.6rem 0;
+    font-size: clamp(0.78rem, 3.7vw, 0.95rem);
+  }
+  .v-urgent-row {
+    gap: 0.35rem 0.4rem;
+  }
+  .v-urgent-ico {
+    width: 18px;
+    height: 18px;
+  }
+  .v-urgent-text {
+    max-width: calc(100% - 18px - 0.4rem); /* o texto longo quebra ao lado do raio, não embaixo */
+    letter-spacing: 0.02em;
+  }
+  /* Com a contagem rodando, a data por extenso fica só para leitores de tela (visualmente, ela
+     continua no cartão de compra). Sem JavaScript a contagem não aparece e a data fica visível. */
+  .v-urgent .offer-timer:has(.offer-timer-count:not([hidden])) > span:not(.offer-timer-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* ---------- Cronômetro, estilo contagem regressiva ---------- */

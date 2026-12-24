@@ -162,8 +162,8 @@
     if (banner) return;
     var current = choice();
     var text = el("p", { "class": "cookie-text" }, [
-      "Usamos cookies da Meta (Facebook e Instagram) para medir nossos anúncios e mostrar anúncios dos nossos produtos para você. Eles só são ativados se você aceitar. ",
-      el("a", { href: "/privacidade" }, ["Saiba mais na Política de privacidade"]), "."
+      "Usamos cookies da Meta (Facebook e Instagram) para medir nossos anúncios e mostrá-los a você. Só são ativados se você aceitar. ",
+      el("a", { href: "/privacidade" }, ["Política de privacidade"]), "."
     ]);
     if (current) text.append(" ", el("strong", {}, [current === "aceito" ? "Hoje: aceitos." : "Hoje: recusados."]));
     var refuse = el("button", { type: "button", "class": "cookie-btn" }, ["Recusar"]);
