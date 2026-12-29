@@ -1,6 +1,6 @@
 // Barras do editor, flutuando sobre a página (que ocupa a tela inteira):
 //   TopBar  (em cima) -> Voltar · título (cortado com "…") · mensagem · links · modo noturno · Salvar · Publicar
-//   ToolDock (embaixo) -> desfazer/refazer | computador/celular | Estrutura · Cores
+//   ToolDock (embaixo) -> desfazer/refazer | computador/celular | Estrutura · Cores · Importar
 // O selo da situação da página (publicada, alterações não publicadas…) fica na barra de baixo da
 // pré-visualização (PublishBadge, usado em Preview.jsx); aqui fica o texto para leitores de tela.
 import { useEffect, useRef } from "react";
@@ -19,6 +19,7 @@ const Glyph = ({ d, className = "bar-icon" }) => (
 const EYE = "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z";
 const GLOBE = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z";
 const LAYERS = "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5";
+const IMPORT = "M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 17v4h16v-4";
 const PALETTE = "M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5s.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01";
 
 // "às 14:32" (hoje) ou "em 21/10/26 às 14:32".
@@ -155,7 +156,7 @@ export function SharedBadge({ saved, dirty, busy }) {
 }
 
 // single (modo bloco salvo): sem Estrutura e Cores; o botão abre o painel do bloco.
-export function ToolDock({ canUndo, canRedo, onUndo, onRedo, device, onDevice, panel, onPanel, single = false }) {
+export function ToolDock({ canUndo, canRedo, onUndo, onRedo, device, onDevice, panel, onPanel, onImport, single = false }) {
   const togglePanel = (mode) => onPanel(panel === mode ? null : mode);
   return (
     <nav className="editor-dock" aria-label="Ferramentas do editor">
@@ -181,6 +182,10 @@ export function ToolDock({ canUndo, canRedo, onUndo, onRedo, device, onDevice, p
         <button type="button" className="bar-btn" data-panel="page" aria-pressed={panel === "page"} onClick={() => togglePanel("page")}
           title="Cores da página">
           <Glyph d={PALETTE} />Cores
+        </button>
+        <button type="button" className="bar-btn" aria-haspopup="dialog" onClick={onImport}
+          title="Preencher a página com um documento de textos">
+          <Glyph d={IMPORT} />Importar
         </button>
       </div>
       )}

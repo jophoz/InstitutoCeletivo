@@ -1,7 +1,7 @@
 // Telas fora do fluxo normal de edição.
 
 // Produto ainda sem página: começar pelo modelo padrão ou em branco.
-export function StartScreen({ productUrl, onStart }) {
+export function StartScreen({ productUrl, onStart, onImport }) {
   return (
     <section className="start-box" aria-labelledby="start-title">
       <h2 id="start-title">Este produto ainda não tem página de vendas</h2>
@@ -9,6 +9,7 @@ export function StartScreen({ productUrl, onStart }) {
       <div className="row-actions">
         <button type="button" className="btn" onClick={() => onStart(true)}>Usar o modelo padrão</button>
         <button type="button" className="btn btn-outline" onClick={() => onStart(false)}>Começar em branco</button>
+        <button type="button" className="btn btn-outline" onClick={onImport}>Importar textos</button>
         <a className="btn btn-outline" href={productUrl}>Voltar ao produto</a>
       </div>
     </section>

@@ -48,17 +48,17 @@
 /* Situação da pré-visualização: selo pequeno no canto de baixo, à esquerda da barra. */
 .preview-bar {
   position: absolute; left: 16px; bottom: 22px; z-index: 30; display: flex; gap: .5rem; align-items: center;
-  max-width: calc(50% - 240px); padding: .25rem .4rem .25rem .3rem; font-size: .8rem; pointer-events: none;
+  max-width: calc(50% - 295px); overflow: hidden; padding: .25rem .4rem .25rem .3rem; font-size: .8rem; pointer-events: none;
   background: color-mix(in srgb, var(--color-bg) 85%, transparent); border: 1px solid var(--color-border); border-radius: 999px;
 }
 /* Discreta quando está tudo em dia (pré-visualização atualizada e sem alerta de publicação). */
 .preview-bar:has(.preview-status.ok):not(:has(.pub-badge.warn, .small)) { opacity: .7; }
 /* Selo da situação da página: aceita o mouse (a explicação aparece como dica). */
-.preview-bar .pub-badge { padding: .05rem .5rem; font-size: .75rem; pointer-events: auto; cursor: help; }
+.preview-bar .pub-badge { flex: none; padding: .05rem .5rem; font-size: .75rem; pointer-events: auto; cursor: help; }
 .preview-status { font-weight: 600; color: var(--color-muted); white-space: nowrap; }
 .preview-status.ok { color: var(--color-focus); }
 .preview-status.error { color: var(--color-danger); }
-.preview-bar .small { white-space: nowrap; }
+.preview-bar .small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1100px) { .preview-bar { display: none; } }
 
 /* ---------- Barra de cima (TopBar) ---------- */
@@ -502,3 +502,12 @@ dialog.picker.icon-menu::backdrop { background: rgb(0 0 0 / .08); }
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Importar textos (ImportText.jsx) ---------- */
+dialog.picker.import-text { width: min(42rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); }
+.import-text .field { margin-bottom: .9rem; }
+.import-text p { margin: 0 0 .6rem; }
+.import-text ul { margin: 0 0 1rem; padding-left: 1.25rem; font-size: .9rem; }
+.import-text .hint { margin-top: .5rem; }
+.import-template { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+.import-template p { margin: 0; }

@@ -21,6 +21,7 @@ import { IconMenu } from "./components/IconMenu.jsx";
 import { ThemePicker, resolveTheme } from "./components/ThemePicker.jsx";
 import { ProductSettingsNote } from "./components/ProductSettingsNote.jsx";
 import { SidePanel } from "./components/SidePanel.jsx";
+import { ImportText } from "./components/ImportText.jsx";
 import { Preview } from "./components/Preview.jsx";
 import { SharedNameField } from "./components/SharedBlock.jsx";
 
@@ -69,6 +70,7 @@ export default function App({ productId, sharedId }) {
   const [visible, setVisible] = useState(null);               // índices que aparecem na página (da prévia)
   const [picker, setPicker] = useState(null);                 // { index, anchor } onde inserir (null = fechado)
   const [iconPick, setIconPick] = useState(null);             // { index, field, anchor } ícone clicado na página
+  const [importing, setImporting] = useState(false);          // diálogo "Importar textos"
   const pendingFocus = useRef(null);
   const reveal = useRef(null);                                // bloco a mostrar quando a página redesenhar
 
@@ -338,6 +340,15 @@ export default function App({ productId, sharedId }) {
     reveal.current = { index, edit: false };
   }
 
+  // Documento importado: troca os blocos num passo só do histórico (ou começa a página com eles).
+  function applyImport(next) {
+    const value = withKeys(next, schema);
+    dispatch(doc ? { type: "set", path: ["sections"], value }
+      : { type: "start", doc: { sections: value, theme: resolveTheme(null, schema) } });
+    select(null, null);
+    setMessage({ text: "Textos importados. Revise e salve.", kind: "success" });
+  }
+
   async function removeBlock(index) {
     const block = sections[index];
     const label = blockDef(schema, block.type).label;
@@ -466,13 +477,17 @@ export default function App({ productId, sharedId }) {
   const unsupported = <UnsupportedNotice productId={productId} productUrl={productUrl} hasPage={!!page}
     backLabel={isShared ? "Voltar aos blocos salvos" : undefined} />;
 
+  const importDialog = !isShared && <ImportText open={importing} onClose={() => setImporting(false)}
+    sections={sections} schema={schema} media={media} onApply={applyImport} />;
+
   if (!doc) {
     return (
       <div className="editor-shell">
         {unsupported}
         <div className="editor-main">
           {header}
-          <StartScreen productUrl={productUrl} onStart={start} />
+          <StartScreen productUrl={productUrl} onStart={start} onImport={() => setImporting(true)} />
+          {importDialog}
         </div>
       </div>
     );
@@ -522,7 +537,9 @@ export default function App({ productId, sharedId }) {
               page={<><ThemePicker theme={doc.theme} /><ProductSettingsNote productUrl={productUrl} /></>} />
           )}
           <ToolDock canUndo={history.past.length > 0} canRedo={history.future.length > 0} onUndo={undo} onRedo={redo}
-            device={device} onDevice={setDevice} panel={panel} onPanel={setPanel} single={isShared} />
+            device={device} onDevice={setDevice} panel={panel} onPanel={setPanel} single={isShared}
+            onImport={() => setImporting(true)} />
+          {importDialog}
           {!isShared && <BlockPicker position={picker?.index ?? null} anchor={picker?.anchor} total={sections.length}
             onPick={(type) => addBlock(type, picker.index)} onPickShared={(saved) => addSharedBlock(saved, picker.index)}
             onClose={() => setPicker(null)} />}
